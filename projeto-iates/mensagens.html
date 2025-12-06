@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mensagens Recebidas</title>
+
+    
+    <script src="js/jquery-3.6.4.min.js"></script>
+    <script src="js/api.js"></script>
+
+    <link rel="stylesheet" href="images/css/default.css">
+</head>
+<body>
+
+    <div class="page">
+        <header>
+            <h2>Mensagens Recebidas</h2>
+        </header>
+
+        <main>
+            <table border="1" width="100%">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Mensagem</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody id="listaMsgs">
+                    <!-- preenchido dinamicamente pelo console -->
+                </tbody>
+            </table>
+        </main>
+
+    </div>
+    <button id="voltarContato" class="button">Voltar ao Contato</button>
+
+
+    <script>
+
+function carregarMensagens() {
+
+    // pega SEMPRE da API
+    let lista = obterMensagens();
+
+    let tbody = document.querySelector("#listaMsgs");
+    tbody.innerHTML = "";
+
+    lista.forEach((m, i) => {
+
+        let visto = localStorage.getItem("visto_" + i) === "true";
+
+        // cria linha
+        let tr = document.createElement("tr");
+        tr.style.fontWeight = visto ? "normal" : "bold";
+
+        tr.innerHTML = `
+            <td>${m.nome}</td>
+            <td>${m.email}</td>
+            <td>${m.mensagem}</td>
+            <td>
+                <button class="ver" data-id="${i}">Visualizada</button>
+                <button class="del" data-id="${i}">Excluir</button>
+            </td>
+        `;
+
+        tbody.appendChild(tr);
+    });
+}
+
+// carrega ao abrir
+carregarMensagens();
+
+document.addEventListener("click", function (e) {
+
+    let id = e.target.dataset.id;
+
+    // lista da API (somente leitura)
+    let lista = obterMensagens();
+
+    // VISUALIZAR
+    if (e.target.classList.contains("ver")) {
+        if (confirm("Marcar como visualizada?")) {
+            localStorage.setItem("visto_" + id, true);
+            carregarMensagens();
+        }
+    }
+
+    // EXCLUIR (somente local)
+    if (e.target.classList.contains("del")) {
+        if (confirm("Deseja excluir a mensagem?")) {
+
+            // pega lista local (cópia)
+            let local = JSON.parse(localStorage.getItem("localMensagens")) || lista;
+
+            local.splice(id, 1);
+            localStorage.setItem("localMensagens", JSON.stringify(local));
+
+            // carregar sempre da local se existir
+            carregarMensagensLocal();
+        }
+    }
+});
+
+function carregarMensagensLocal() {
+    let lista = JSON.parse(localStorage.getItem("localMensagens"));
+
+    if (!lista) {
+        carregarMensagens();
+        return;
+    }
+
+    let tbody = document.querySelector("#listaMsgs");
+    tbody.innerHTML = "";
+
+    lista.forEach((m, i) => {
+
+        let visto = localStorage.getItem("visto_" + i) === "true";
+
+        let tr = document.createElement("tr");
+        tr.style.fontWeight = visto ? "normal" : "bold";
+
+        tr.innerHTML = `
+            <td>${m.nome}</td>
+            <td>${m.email}</td>
+            <td>${m.mensagem}</td>
+            <td>
+                <button class="ver" data-id="${i}">Visualizada</button>
+                <button class="del" data-id="${i}">Excluir</button>
+            </td>
+        `;
+
+        tbody.appendChild(tr);
+
+    });
+}
+
+// botão voltar
+document.querySelector("#voltarContato").onclick = function () {
+    window.location.href = "contato.html";
+};
+
+</script>
+
+
+
+
+
+</body>
+</html>
